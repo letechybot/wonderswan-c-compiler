@@ -1,0 +1,50 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(int argc, char *argv[]) {
+    if (argc < 2) {
+        printf("usage: minic <file.c>\n");
+        return 1;
+    }
+
+    FILE *in = fopen(argv[1], "r");
+    if (!in) {
+        perror("open");
+        return 1;
+    }
+
+    char buf[256];
+    int retval = 0;
+
+    while (fgets(buf, sizeof(buf), in)) {
+        if (strstr(buf, "return")) {
+            sscanf(buf, " return %d", &retval);
+            break;
+        }
+    }
+
+    fclose(in);
+
+    FILE *out = fopen("out.asm", "w");
+    if (!out) {
+        perror("out");
+        return 1;
+    }
+
+    fprintf(out,
+        "org 0x0000\n"
+        "start:\n"
+        "    mov ax, %d\n"
+        "    ret\n",
+        retval
+    );
+
+    fclose(out);
+
+    printf("Compiled to out.asm (return %d)\n", retval);
+    return 0;
+}
+
+
+== LETECHYBOT 2026 ==
